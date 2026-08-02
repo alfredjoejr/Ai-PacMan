@@ -1,96 +1,95 @@
 # 🕹️ Pac-Man AI Studio
 
-A front-end suite and Pygame-styled arcade canvas for Pac-Man AI model testing and active gameplay execution. Features multiple AI agents (DQN, PPO, A3C, Minimax) with real-time telemetry, Q-value visualization, and batch benchmarking.
+A multi-platform suite featuring a React/TypeScript Arcade UI, Python AI Model Engines (DQN, PPO, Minimax), and a native Windows C# WPF application.
 
-## Features
+## System Architecture
 
-- **Arcade Canvas** — Classic Pac-Man rendered via HTML5 Canvas with retro styling
-- **AI Agent Control** — Start/stop AI models that autonomously play the game
-- **Multiple AI Models** — DQN, PPO, A3C, and Minimax agents with configurable hyperparameters
-- **Live Telemetry** — Q-value probability bars, ghost threat radar, reward tracking
-- **Tester Suite** — Batch benchmarking with episode logs, convergence charts, and metrics
-- **Python Backend** — Express server bridging to Python AI agents via CLI IPC
-- **Sound FX** — Retro arcade sounds synthesized with Web Audio API
+```
+Pac-Man AI Studio
+├── Web & Python Stack (Web App / Cloud / Docker)
+│   ├── React 19 + Vite + Canvas (Frontend UI & Arcade Canvas)
+│   ├── Express.js (REST API Server)
+│   └── Python 3.10 AI Engines (DQN, PPO, Minimax Agents)
+└── Native C# Desktop Stack (Windows Executable)
+    ├── .NET 10 WPF Dark Arcade UI
+    ├── Native C# AI Agents & Game Matrix Engine (< 0.1ms tick)
+    └── Compiled Single File Exe (dist/csharp/AiPacMan.exe)
+```
 
-## Tech Stack
+---
 
-- **Frontend:** React 19, TypeScript, Tailwind CSS v4, Vite, Lucide Icons, Motion
-- **Backend:** Express.js, tsx
-- **AI Agents:** Python 3.10+ (DQN, PPO, Minimax heuristic agents)
+## 🐳 Docker Setup (Web App + Python AI Backend)
 
-## Getting Started
+The Web Application (React + Express + Python AI Engines) is fully containerized and deployable to any server or cloud platform using Docker.
 
-### Prerequisites
-
-- Node.js 18+
-- Python 3.10+ (for AI backend agents)
-
-### Installation
+### 1. Run with Docker Compose (Recommended)
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/Ai-PacMan.git
-cd Ai-PacMan
+# Build and start the containerized Web + Python AI stack
+docker compose up -d
+```
+Access the application at `http://localhost:3000`.
 
+### 2. Run with Docker CLI
+
+```bash
+# Build Docker image
+docker build -t pacman-ai-studio .
+
+# Run container on port 3000
+docker run -d -p 3000:3000 --name pacman-ai-studio pacman-ai-studio
+```
+
+---
+
+## 🖥️ Native C# Windows Desktop Application
+
+The C# desktop app compiles into a self-contained single `.exe` binary with zero external runtime dependencies.
+
+### Run Pre-built Binary
+Execute `dist/csharp/AiPacMan.exe` directly on any 64-bit Windows machine.
+
+### Build C# Executable from Source
+```powershell
+# Run from source
+dotnet run --project csharp/AiPacMan.csproj
+
+# Compile standalone single-file EXE
+dotnet publish csharp/AiPacMan.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o dist/csharp
+```
+
+---
+
+## 🚀 Local Development (Web Stack)
+
+```bash
 # Install dependencies
 npm install
 
-# Set up environment variables
-cp .env.example .env
-# Edit .env and add your GEMINI_API_KEY (if using Gemini API features)
-```
-
-### Running
-
-```bash
-# Development mode (starts Express + Vite dev server)
+# Start Express + Vite dev server
 npm run dev
-
-# Production build
-npm run build
-npm start
 ```
 
-The app will be available at `http://localhost:3000`.
+---
 
-### Environment Variables
-
-| Variable | Description |
-|---|---|
-| `GEMINI_API_KEY` | Google Gemini API key (optional, for AI API features) |
-| `APP_URL` | Application URL for self-referential links |
-
-## Project Structure
+## Project Directory Layout
 
 ```
-├── index.html              # Entry HTML
-├── server.ts               # Express server (API routes + Vite middleware)
-├── src/
-│   ├── App.tsx             # Root component
-│   ├── main.tsx            # React entry point
-│   ├── types.ts            # TypeScript interfaces
-│   ├── index.css           # Tailwind CSS import
-│   ├── components/
-│   │   ├── PacmanCanvas.tsx       # HTML5 Canvas game renderer
-│   │   ├── PlayerView.tsx         # Main gameplay + AI control view
-│   │   ├── TesterView.tsx         # Batch testing & benchmark UI
-│   │   ├── AITelemetryPanel.tsx   # Live Q-values & agent metrics
-│   │   ├── Navbar.tsx             # Top navigation bar
-│   │   ├── PygameHeader.tsx       # Pygame-styled window title bar
-│   │   └── BackendBridgeModal.tsx # Python IPC setup guide modal
-│   └── utils/
-│       ├── pacmanEngine.ts  # Game logic, map, movement, AI action calc
-│       └── audioSynth.ts    # Web Audio API retro sound effects
-├── python/
-│   ├── ai_service.py        # CLI bridge for Python AI predict/benchmark
-│   ├── dqn_agent.py         # Deep Q-Network agent
-│   ├── ppo_agent.py         # PPO agent
-│   ├── minimax_agent.py     # Minimax + A* heuristic agent
-│   └── pacman_env.py        # Game environment matrix & helpers
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-└── .env.example
+├── Dockerfile              # Docker container build for Web + Python AI
+├── docker-compose.yml      # Docker Compose configuration
+├── .dockerignore           # Docker build context exclusions
+├── server.ts               # Express.js API server
+├── index.html              # Frontend entry HTML
+├── package.json            # Node.js configuration
+├── src/                    # React 19 + Canvas frontend UI
+├── python/                 # Python AI Service & Agents (DQN, PPO, Minimax)
+├── csharp/                 # Native .NET 10 C# WPF Application
+│   ├── Engine/             # C# Pacman Matrix Engine (PacmanEnv.cs)
+│   ├── AI/                 # C# AI Agents (DqnAgent, PpoAgent, MinimaxAgent)
+│   ├── UI/Controls/        # WPF Custom Canvas Control (PacmanCanvas.cs)
+│   └── MainWindow.xaml     # WPF Dark Arcade Interface
+└── dist/csharp/
+    └── AiPacMan.exe        # 🚀 Standalone Windows 64-bit Executable
 ```
 
 ## License

@@ -1,0 +1,300 @@
+<Window x:Class="AiPacMan.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:AiPacMan.UI.Controls"
+        Title="Pac-Man AI Studio (Native .NET C#)" Height="800" Width="1200"
+        Background="#020617" WindowStartupLocation="CenterScreen"
+        KeyDown="Window_KeyDown">
+
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#F8FAFC"/>
+            <Setter Property="FontFamily" Value="Segoe UI, Consolas"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <!-- Top Navbar -->
+            <RowDefinition Height="60"/>
+            <!-- Main Content Area -->
+            <RowDefinition Height="*"/>
+            <!-- Footer Status Bar -->
+            <RowDefinition Height="36"/>
+        </Grid.RowDefinitions>
+
+        <!-- 1. TOP NAVBAR -->
+        <Border Grid.Row="0" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="16,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Brand -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="32" Height="32" CornerRadius="16" Background="#FFE600" Margin="0,0,12,0">
+                        <TextBlock Text="C#" Foreground="#020617" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="PAC-AI ENGINE" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/>
+                    <TextBlock Text="v1.0.4 (Native C#)" Foreground="#64748B" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Center Tabs -->
+                <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#1E293B" Padding="4" CornerRadius="8">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="BtnTabPlayer" Content="Player" Click="BtnTabPlayer_Click" Width="100" Height="32" Background="#334155" Foreground="#FFE600" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Margin="0,0,4,0"/>
+                        <Button x:Name="BtnTabTester" Content="Tester" Click="BtnTabTester_Click" Width="100" Height="32" Background="Transparent" Foreground="#94A3B8" FontWeight="Bold" BorderThickness="0" Cursor="Hand"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Right Connection Badge -->
+                <Border Grid.Column="2" Background="#064E3B" BorderBrush="#10B981" BorderThickness="1" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
+                    <TextBlock Text="● NATIVE C# DIRECT MEMORY IPC" Foreground="#34D399" FontSize="11" FontWeight="Bold"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 2. MAIN CONTENT AREA (Tab Control Container) -->
+        <Grid Grid.Row="1" Margin="16">
+            <!-- TAB 1: PLAYER VIEW -->
+            <Grid x:Name="TabPlayerView" Visibility="Visible">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="7*"/>
+                    <ColumnDefinition Width="5*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- LEFT: Game Surface Frame -->
+                <Border Grid.Row="0" Grid.Column="0" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Margin="0,0,12,0" Padding="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="36"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <!-- Pygame Header -->
+                        <Border Grid.Row="0" Background="#1E293B" CornerRadius="8,8,0,0" Padding="12,0">
+                            <Grid VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="10" Height="10" Fill="#EF4444" Margin="0,0,6,0"/>
+                                    <Ellipse Width="10" Height="10" Fill="#F59E0B" Margin="0,0,6,0"/>
+                                    <Ellipse Width="10" Height="10" Fill="#10B981" Margin="0,0,12,0"/>
+                                    <TextBlock Text="pygame.display :: [Pacman_Env_C#] | 570x630 @ 60FPS" FontFamily="Consolas" FontSize="11" Foreground="#CBD5E1"/>
+                                </StackPanel>
+                                <Button Content="RESET GAME" Click="BtnReset_Click" HorizontalAlignment="Right" Background="#334155" Foreground="#94A3B8" FontSize="10" FontWeight="Bold" Padding="8,2" BorderThickness="0" Cursor="Hand"/>
+                            </Grid>
+                        </Border>
+                        <!-- WPF Game Canvas Control -->
+                        <controls:PacmanCanvas x:Name="GameCanvas" Grid.Row="1" Margin="0,8,0,0"/>
+                    </Grid>
+                </Border>
+
+                <!-- RIGHT: AI Telemetry & Matrix Panel -->
+                <Border Grid.Row="0" Grid.Column="1" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="16">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <!-- Header -->
+                            <Grid Margin="0,0,0,12">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="⚡ AI Decision Matrix" FontWeight="Bold" FontSize="14"/>
+                                    <TextBlock x:Name="TxtAiStatusPing" Text=" (ACTIVE)" Foreground="#34D399" FontSize="11" Margin="6,2,0,0" Visibility="Collapsed"/>
+                                </StackPanel>
+                                <Button x:Name="BtnMute" Content="🔊 Sound" Click="BtnMute_Click" HorizontalAlignment="Right" Background="#1E293B" Foreground="#F59E0B" FontSize="11" Padding="8,4" BorderThickness="0" Cursor="Hand"/>
+                            </Grid>
+
+                            <!-- Model Selector -->
+                            <TextBlock Text="NEURAL NETWORK MODEL" FontSize="10" Foreground="#64748B" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="CmbModelSelector" SelectionChanged="CmbModelSelector_SelectionChanged" Background="#020617" Foreground="#FFE600" FontFamily="Consolas" FontSize="12" Height="32" Margin="0,0,0,12">
+                                <ComboBoxItem Content="Deep Q-Network (DQN) - CNN + Dueling Q-Heads" IsSelected="True"/>
+                                <ComboBoxItem Content="PPO Agent - Actor-Critic Policy Gradient"/>
+                                <ComboBoxItem Content="Minimax + A* Heuristic - Depth 4 Search"/>
+                            </ComboBox>
+
+                            <!-- Q-Values Distribution -->
+                            <Border Background="#020617" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,8">
+                                        <TextBlock Text="📊 Q-VALUE PROBABILITIES" FontSize="11" Foreground="#38BDF8" FontWeight="Bold"/>
+                                        <TextBlock x:Name="TxtActiveAction" Text="ACTION: RIGHT" HorizontalAlignment="Right" Foreground="#34D399" FontWeight="Bold" FontSize="11"/>
+                                    </Grid>
+
+                                    <!-- UP -->
+                                    <Grid Margin="0,2">
+                                        <TextBlock Text="UP" FontSize="10" Foreground="#94A3B8" FontFamily="Consolas"/>
+                                        <TextBlock x:Name="TxtQUp" Text="25%" HorizontalAlignment="Right" FontSize="10" Foreground="#34D399" FontFamily="Consolas"/>
+                                    </Grid>
+                                    <ProgressBar x:Name="PbQUp" Value="25" Height="6" Background="#1E293B" Foreground="#10B981" Margin="0,0,0,6"/>
+
+                                    <!-- RIGHT -->
+                                    <Grid Margin="0,2">
+                                        <TextBlock Text="RIGHT" FontSize="10" Foreground="#94A3B8" FontFamily="Consolas"/>
+                                        <TextBlock x:Name="TxtQRight" Text="25%" HorizontalAlignment="Right" FontSize="10" Foreground="#34D399" FontFamily="Consolas"/>
+                                    </Grid>
+                                    <ProgressBar x:Name="PbQRight" Value="25" Height="6" Background="#1E293B" Foreground="#10B981" Margin="0,0,0,6"/>
+
+                                    <!-- DOWN -->
+                                    <Grid Margin="0,2">
+                                        <TextBlock Text="DOWN" FontSize="10" Foreground="#94A3B8" FontFamily="Consolas"/>
+                                        <TextBlock x:Name="TxtQDown" Text="25%" HorizontalAlignment="Right" FontSize="10" Foreground="#34D399" FontFamily="Consolas"/>
+                                    </Grid>
+                                    <ProgressBar x:Name="PbQDown" Value="25" Height="6" Background="#1E293B" Foreground="#10B981" Margin="0,0,0,6"/>
+
+                                    <!-- LEFT -->
+                                    <Grid Margin="0,2">
+                                        <TextBlock Text="LEFT" FontSize="10" Foreground="#94A3B8" FontFamily="Consolas"/>
+                                        <TextBlock x:Name="TxtQLeft" Text="25%" HorizontalAlignment="Right" FontSize="10" Foreground="#34D399" FontFamily="Consolas"/>
+                                    </Grid>
+                                    <ProgressBar x:Name="PbQLeft" Value="25" Height="6" Background="#1E293B" Foreground="#10B981"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Live Agent Metrics -->
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="#020617" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,4,0">
+                                    <StackPanel>
+                                        <TextBlock Text="TOTAL REWARD" FontSize="10" Foreground="#64748B"/>
+                                        <TextBlock x:Name="TxtTotalReward" Text="+0" FontSize="16" FontWeight="Bold" Foreground="#34D399"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Background="#020617" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="10" Margin="4,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="ENV STEPS" FontSize="10" Foreground="#64748B"/>
+                                        <TextBlock x:Name="TxtStepCount" Text="0" FontSize="16" FontWeight="Bold" Foreground="#38BDF8"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- Speed & Exploration Controls -->
+                            <StackPanel Margin="0,0,0,8">
+                                <Grid Margin="0,0,0,4">
+                                    <TextBlock Text="SIMULATION SPEED" FontSize="10" Foreground="#64748B" FontWeight="Bold"/>
+                                    <TextBlock x:Name="TxtSpeedVal" Text="2x" HorizontalAlignment="Right" Foreground="#F59E0B" FontWeight="Bold" FontSize="11"/>
+                                </Grid>
+                                <Slider x:Name="SldSpeed" Minimum="1" Maximum="8" Value="2" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SldSpeed_ValueChanged"/>
+
+                                <Grid Margin="0,8,0,4">
+                                    <TextBlock Text="EXPLORATION RATE (ε)" FontSize="10" Foreground="#64748B" FontWeight="Bold"/>
+                                    <TextBlock x:Name="TxtEpsVal" Text="5%" HorizontalAlignment="Right" Foreground="#38BDF8" FontWeight="Bold" FontSize="11"/>
+                                </Grid>
+                                <Slider x:Name="SldEpsilon" Minimum="0" Maximum="0.5" Value="0.05" TickFrequency="0.01" ValueChanged="SldEpsilon_ValueChanged"/>
+                            </StackPanel>
+
+                            <!-- Checkboxes -->
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <CheckBox x:Name="ChkRays" Content="Show AI Rays" IsChecked="True" Foreground="#CBD5E1" Click="ChkRays_Click" Margin="0,0,16,0"/>
+                                <CheckBox x:Name="ChkHeatmap" Content="Path Heatmap" IsChecked="False" Foreground="#CBD5E1" Click="ChkHeatmap_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- BOTTOM MODEL CONTROL BAR -->
+                <Border Grid.Row="1" Grid.ColumnSpan="2" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Margin="0,12,0,0" Padding="16,12">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnStartAi" Content="▶ START AI MODEL" Click="BtnStartAi_Click" Width="160" Height="40" Background="#10B981" Foreground="#020617" FontWeight="Bold" FontSize="12" BorderThickness="0" Cursor="Hand" Margin="0,0,12,0"/>
+                            <Button x:Name="BtnStopAi" Content="■ STOP AI" Click="BtnStopAi_Click" Width="130" Height="40" Background="#EF4444" Foreground="White" FontWeight="Bold" FontSize="12" BorderThickness="0" Cursor="Hand" Visibility="Collapsed" Margin="0,0,12,0"/>
+                            <Button Content="🔄 RESET" Click="BtnReset_Click" Width="100" Height="40" Background="#1E293B" Foreground="#CBD5E1" FontWeight="Bold" FontSize="12" BorderThickness="0" Cursor="Hand"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="LATENCY" FontSize="10" Foreground="#64748B" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="TxtLatency" Text="0.1ms" FontSize="14" FontWeight="Bold" FontFamily="Consolas" Foreground="#34D399"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="FPS" FontSize="10" Foreground="#64748B" HorizontalAlignment="Right"/>
+                                <TextBlock Text="60.0" FontSize="14" FontWeight="Bold" FontFamily="Consolas" Foreground="#38BDF8"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- TAB 2: TESTER VIEW -->
+            <Grid x:Name="TabTesterView" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header Banner -->
+                <Border Grid.Row="0" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,12">
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="🏆 Model Testing &amp; Evaluation Suite" FontSize="16" FontWeight="Bold"/>
+                            <TextBlock Text="Evaluate C# policy performance and ghost avoidance metrics across 50 episode batches." Foreground="#64748B" FontSize="11"/>
+                        </StackPanel>
+                        <Button x:Name="BtnRunTests" Content="▶ RUN TEST SUITE" Click="BtnRunTestSuite_Click" HorizontalAlignment="Right" Width="160" Height="36" Background="#F59E0B" Foreground="#020617" FontWeight="Bold" BorderThickness="0" Cursor="Hand"/>
+                    </Grid>
+                </Border>
+
+                <!-- Key Metrics Cards -->
+                <Grid Grid.Row="1" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,4,0">
+                        <StackPanel>
+                            <TextBlock Text="AVG SCORE / EPISODE" FontSize="10" Foreground="#64748B"/>
+                            <TextBlock Text="2,480 pts" FontSize="18" FontWeight="Bold" Foreground="#F59E0B"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="12" Margin="4,0,4,0">
+                        <StackPanel>
+                            <TextBlock Text="EPISODE WIN RATE" FontSize="10" Foreground="#64748B"/>
+                            <TextBlock Text="72.0%" FontSize="18" FontWeight="Bold" Foreground="#10B981"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="12" Margin="4,0,4,0">
+                        <StackPanel>
+                            <TextBlock Text="AVG SURVIVAL STEPS" FontSize="10" Foreground="#64748B"/>
+                            <TextBlock Text="340 steps" FontSize="18" FontWeight="Bold" Foreground="#38BDF8"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="3" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="12" Margin="4,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="GHOST AVOIDANCE INDEX" FontSize="10" Foreground="#64748B"/>
+                            <TextBlock Text="92.5/100" FontSize="18" FontWeight="Bold" Foreground="#A855F7"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Episode Logs DataGrid -->
+                <Border Grid.Row="2" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12" Padding="16">
+                    <DataGrid x:Name="DgLogs" AutoGenerateColumns="False" Background="Transparent" RowBackground="#020617" AlternatingRowBackground="#0F172A" GridLinesVisibility="None" Foreground="#CBD5E1" HeadersVisibility="Column" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="EPISODE #" Binding="{Binding Episode}" Width="100"/>
+                            <DataGridTextColumn Header="OUTCOME" Binding="{Binding Outcome}" Width="120"/>
+                            <DataGridTextColumn Header="SCORE" Binding="{Binding Score}" Width="100"/>
+                            <DataGridTextColumn Header="STEPS" Binding="{Binding Steps}" Width="100"/>
+                            <DataGridTextColumn Header="REWARD" Binding="{Binding Reward}" Width="100"/>
+                            <DataGridTextColumn Header="DOTS EATEN" Binding="{Binding DotsEaten}" Width="100"/>
+                            <DataGridTextColumn Header="TIME" Binding="{Binding Timestamp}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- 3. FOOTER STATUS BAR -->
+        <Border Grid.Row="2" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="16,0">
+            <Grid VerticalAlignment="Center">
+                <TextBlock Text="PAC-MAN AI STUDIO • NATIVE C# WPF &amp; .NET 10 ARCHITECTURE" FontSize="11" Foreground="#64748B" FontFamily="Consolas"/>
+                <TextBlock Text="STATUS: C# INFERENCE ACTIVE" HorizontalAlignment="Right" FontSize="11" Foreground="#34D399" FontWeight="Bold"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

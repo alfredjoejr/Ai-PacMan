@@ -1,0 +1,14 @@
+node_modules
+build
+dist
+.git
+.gitignore
+*.log
+__pycache__
+*.pyc
+.env
+.env.local
+.vscode
+.idea
+csharp/bin
+csharp/obj

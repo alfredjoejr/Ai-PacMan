@@ -1,0 +1,7 @@
+F:\Github\Ai-PacMan\dist\csharp\AiPacMan.pdb
+F:\Github\Ai-PacMan\dist\csharp\D3DCompiler_47_cor3.dll
+F:\Github\Ai-PacMan\dist\csharp\PenImc_cor3.dll
+F:\Github\Ai-PacMan\dist\csharp\PresentationNative_cor3.dll
+F:\Github\Ai-PacMan\dist\csharp\vcruntime140_cor3.dll
+F:\Github\Ai-PacMan\dist\csharp\wpfgfx_cor3.dll
+F:\Github\Ai-PacMan\dist\csharp\AiPacMan.exe

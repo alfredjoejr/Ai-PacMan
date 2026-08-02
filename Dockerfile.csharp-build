@@ -1,0 +1,14 @@
+# Docker container to build the C# WPF single-file executable
+FROM mcr.microsoft.com/dotnet/sdk:10.0-windowsservercore-ltsc2022 AS build
+WORKDIR /src
+
+# Copy project files
+COPY csharp/AiPacMan.csproj ./csharp/
+RUN dotnet restore csharp/AiPacMan.csproj
+
+# Copy source code and build single-file release executable
+COPY csharp/ ./csharp/
+RUN dotnet publish csharp/AiPacMan.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o /output
+
+# Output artifact destination
+VOLUME /output

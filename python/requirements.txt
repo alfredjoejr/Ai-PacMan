@@ -1,0 +1,8 @@
+# Pac-Man AI Studio - Python Dependencies
+# Currently all agents use only the Python standard library.
+# No external packages are required to run the existing agents.
+
+# Uncomment below if you extend the agents with real ML frameworks:
+# torch>=2.0.0
+# numpy>=1.24.0
+# websockets>=12.0
